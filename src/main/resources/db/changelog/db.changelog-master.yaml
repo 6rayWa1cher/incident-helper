@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: changes/0001-create-incident.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0002-create-agent-query.sql
+      relativeToChangelogFile: true

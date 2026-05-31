@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Incidents</title>
+    <link rel="stylesheet" th:href="@{/common.css}">
+    <script src="https://unpkg.com/htmx.org@2.0.4" crossorigin="anonymous"></script>
+</head>
+<body>
+<nav th:replace="~{fragments/toolbar :: bar}"></nav>
+
+<main>
+    <h1>New incident</h1>
+    <form class="entry-form"
+          hx-post="/incidents"
+          hx-target="#incident-list"
+          hx-swap="innerHTML"
+          hx-on::after-request="if (event.detail.successful) this.reset()">
+        <input type="text" name="ticket" placeholder="Ticket (optional)">
+        <input type="text" name="summary" placeholder="Summary" required>
+        <textarea name="description" placeholder="Description" rows="4" required></textarea>
+        <button type="submit">Add incident</button>
+    </form>
+
+    <h2>Incidents</h2>
+    <!-- Polls the list fragment once per second. Each description <details> is hx-preserve'd by a
+         stable key so an expanded row stays open across refreshes while the embedded status updates. -->
+    <div id="incident-list"
+         hx-get="/incidents/list"
+         hx-trigger="every 1s"
+         hx-swap="innerHTML">
+        <table th:fragment="list">
+            <thead>
+            <tr>
+                <th>Ticket</th>
+                <th>Summary</th>
+                <th>Embedded</th>
+                <th>Created</th>
+            </tr>
+            </thead>
+            <!-- One tbody per incident: a data row, then a full-width row holding the
+                 collapsible description below it (rather than cramped in a column). -->
+            <tbody th:each="i : ${incidents}" class="record">
+            <tr class="data">
+                <td th:text="${i.ticket}"></td>
+                <td th:text="${i.summary}"></td>
+                <td class="center">
+                    <span th:if="${i.embedded}" class="check"
+                          th:title="'Embedded at ' + ${i.embeddedAt}">&#10004;</span>
+                </td>
+                <td th:text="${i.createdAt}"></td>
+            </tr>
+            <tr class="desc">
+                <td colspan="4">
+                    <details th:id="'desc-' + ${i.key}" hx-preserve="true">
+                        <summary>Description</summary>
+                        <p th:text="${i.description}"></p>
+                    </details>
+                </td>
+            </tr>
+            </tbody>
+            <tbody th:if="${#lists.isEmpty(incidents)}">
+            <tr>
+                <td colspan="4" class="empty">No incidents yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

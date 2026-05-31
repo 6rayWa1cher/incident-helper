@@ -1,0 +1,223 @@
+/* Styles for the whole app: toolbar, layout, forms, tables, and the agent-queries
+   progress indicator and structured response. */
+
+:root {
+    --bg: #fbf3ec;
+    --surface: #fffaf5;
+    --ink: #3a2c23;
+    --muted: #9c8576;
+    --line: #ecdccd;
+    --accent: #ea580c;
+    --accent-dark: #c2410c;
+    --bar: #2b1d14;
+    --ok: #15803d;
+    --danger: #b91c1c;
+
+    font-family: system-ui, sans-serif;
+    color: var(--ink);
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+}
+
+.toolbar {
+    display: flex;
+    gap: 1.25rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--bar);
+    border-bottom: 3px solid var(--accent);
+}
+
+.toolbar a {
+    color: #f3e3d6;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.toolbar a:hover {
+    color: var(--accent);
+}
+
+main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+h1, h2 {
+    color: var(--ink);
+}
+
+.entry-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 32rem;
+}
+
+.entry-form input,
+.entry-form textarea {
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    font: inherit;
+    color: var(--ink);
+}
+
+.entry-form input:focus,
+.entry-form textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
+}
+
+.entry-form button {
+    align-self: flex-start;
+    padding: 0.5rem 1.25rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.entry-form button:hover {
+    background: var(--accent-dark);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th, td {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    vertical-align: top;
+}
+
+th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    background: #f7e9dc;
+    border-bottom: 1px solid var(--line);
+}
+
+/* Keep the data row and its detail row visually joined; separate one record
+   from the next with a single rule under the detail row. */
+.data td {
+    padding-bottom: 0.25rem;
+}
+
+.desc td {
+    padding-top: 0;
+    border-bottom: 1px solid var(--line);
+}
+
+tbody.record:last-child .desc td {
+    border-bottom: 0;
+}
+
+td.center {
+    text-align: center;
+}
+
+.check {
+    color: var(--ok);
+    font-weight: 700;
+    cursor: help;
+}
+
+details summary {
+    cursor: pointer;
+    color: var(--accent-dark);
+    font-weight: 600;
+}
+
+details p {
+    margin: 0.5rem 0 0;
+    white-space: pre-wrap;
+}
+
+.empty {
+    color: var(--muted);
+    font-style: italic;
+}
+
+/* Agent-queries page: step-progress circle and structured response. */
+
+/* Circular step indicator for in-flight queries. The ring is painted clockwise from the top up to
+   --progress (set per row): an empty ring while queued, then a quarter more for each pipeline stage
+   (parse 25%, search 50%, analyze 75%). The conic-gradient is the filled disc; the radial mask
+   punches out the centre to leave a ring. --progress is registered below so the fill can ease
+   between quarters when the same node survives a render. */
+@property --progress {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
+
+.progress {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) var(--progress), var(--line) 0);
+    -webkit-mask: radial-gradient(closest-side, transparent 60%, #000 61%);
+            mask: radial-gradient(closest-side, transparent 60%, #000 61%);
+    vertical-align: middle;
+    transition: --progress 0.4s ease-out;
+}
+
+.cross {
+    color: var(--danger);
+    font-weight: 700;
+    cursor: help;
+}
+
+.response .meta {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.sev {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.sev-LOW {
+    color: var(--ok);
+}
+
+.sev-MEDIUM {
+    color: var(--accent);
+}
+
+.sev-HIGH {
+    color: var(--danger);
+}
+
+.hypotheses {
+    margin: 0.25rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.hypotheses > li {
+    margin-bottom: 0.5rem;
+}
+
+.hypotheses p {
+    margin: 0.15rem 0;
+}
